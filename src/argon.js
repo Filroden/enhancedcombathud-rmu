@@ -27,8 +27,8 @@ export function hudActor() {
 
 /**
  * Re-checks the visibility of the main panels. CORE only does this for its own combat
- * components when a combat changes, but the Rest and End Turn panels here depend on the
- * combat state too.
+ * components (PassTurnPanel and its subclasses, which includes the End Turn panel) when a
+ * combat changes, but the Rest panel here depends on the combat state too.
  */
 export function updateMainPanelVisibility() {
     coreHud()?.components?.main?.forEach((component) => component.updateVisibility?.());

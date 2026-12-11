@@ -1,6 +1,6 @@
 # Argon Combat HUD extension for Rolemaster Unified (RMU)
 
-![Latest Version](https://img.shields.io/badge/Version-2.5.0-blue)
+![Latest Version](https://img.shields.io/badge/Version-2.6.0-blue)
 ![Foundry Version](https://img.shields.io/badge/Foundry_VTT-v13_%7C_v14-orange)
 ![License](https://img.shields.io/badge/License-MIT-yellow)
 ![Languages](https://img.shields.io/badge/Languages-1-blueviolet)
@@ -58,8 +58,15 @@ This module adjusts various Argon Combat HUD features for the Rolemaster Unified
 - **Search:** A search tool for spells and skills. Just start typing and it will show any spells or skills matching your text and the number found on the right of the search bar. Click the clear icon in the search bar to reset the filter. There are also toggled filters for specific spell or skill properties such as filtering for favourites, or for spells that can be cast instantaneously or sub-consciously, or for skills which have 1 or more ranks.
 - **Utilities:**
   - A "Rest" button to open the RMU rest dialogue.
-  - A combat panel to end the current combatant's turn (only visible when in combat).
+  - A combat panel to end the current combatant's turn (only visible when in combat). In the Compact style it also rolls initiative if you have not rolled yet.
 - **Tooltips:** Each action button has a rich tooltip showing the same data available in the character sheet.
+
+## HUD Styles
+
+Argon Combat HUD (CORE) v6 has two HUD styles, which the GM chooses in CORE's world settings. This module supports both.
+
+- **Classic** shows the large buttons pictured above.
+- **Compact** packs the HUD into a slim bar. Panels open as trays of small tiles that show each skill, spell, attack, resistance or item by name, with its bonus underneath, and skill categories, spell list types and spell lists become heading rows. Skills and spells only show an icon when a custom icon is mapped to them (see Game Settings), so more of them fit on each row. The Favourite, Instantaneous and Sub-conscious icons show small in the corner of a tile. In Compact, CORE moves Roll Initiative from the portrait to the end turn button, which rolls initiative until you have one and then ends your turn.
 
 ## Casting spells
 
@@ -104,6 +111,7 @@ The table below only shows the earliest version where a dependency has changed. 
 
 |Argon Combat HUD<br>(RMU)|RMU System|Argon Combat HUD<br>(CORE)|FoundryVTT|
 |:---:|:---:|:---:|:---:|
+|2.6.0|1.4.94|6.0.0|14|
 |2.5.0|1.4.94|5.0.0|14|
 |2.4.0|1.4.0|5.0.0|14|
 |2.3.0|1.3.40|5.0.0|14|

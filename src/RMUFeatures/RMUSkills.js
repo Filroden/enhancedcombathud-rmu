@@ -92,13 +92,21 @@ export function defineSkillsMain(CoreHUD) {
         get label() {
             return this.entry ? skillLabel(this.entry) || t("ECH-RMU.Fallback.Skill") : t("ECH-RMU.Fallback.Skill");
         }
+        /**
+         * The icon the GM has mapped to this skill, if any. A custom icon may be mapped to
+         * the untranslated name or to the name as shown.
+         * @returns {string|null}
+         */
+        get _customIcon() {
+            return getUserIcon(this.entry?.name) ?? getUserIcon(this.entry?.displayName);
+        }
         get icon() {
-            // A custom icon may be mapped to the untranslated name or to the name as shown.
-            const customIcon = getUserIcon(this.entry?.name) ?? getUserIcon(this.entry?.displayName);
-            if (customIcon) return customIcon;
-
             // Fallback for all skills
-            return ICONS.skills_muted;
+            return this._customIcon ?? ICONS.skills_muted;
+        }
+        /** Only a custom icon tells skills apart; the fallback icon is the same on every skill. */
+        get hasDistinctIcon() {
+            return Boolean(this._customIcon);
         }
         /** Skills the system marks as not rollable (for example Combat Styles) are disabled. */
         get disabled() {

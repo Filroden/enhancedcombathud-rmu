@@ -94,6 +94,11 @@ export function defineMagicItemsMain(CoreHUD) {
             return ICONS.spells;
         }
 
+        /** Every item spell shows the same spells icon, so the icon does not tell them apart. */
+        get hasDistinctIcon() {
+            return false;
+        }
+
         get classes() {
             return [...super.classes, "ech-rmu-item-spell-button"];
         }

@@ -90,7 +90,8 @@ Hooks.once("ready", () => {
     closePanelsWhenMinimised();
 });
 
-// Update visibility of REST and COMBAT buttons when combat starts/ends
+// Update visibility of the Rest button when combat starts/ends. CORE refreshes the End
+// Turn panel itself, as it is a PassTurnPanel.
 Hooks.on("updateCombat", () => updateMainPanelVisibility());
 Hooks.on("deleteCombat", () => updateMainPanelVisibility());
 

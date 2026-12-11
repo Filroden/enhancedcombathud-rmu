@@ -1,0 +1,354 @@
+/* ────────────────────────────────────────────────
+   COMPACT HUD STYLE
+
+   Argon Combat HUD (CORE) v6 offers two HUD styles, chosen by the GM. The
+   Compact style adds the class ech-style-fantasy to the HUD element, shrinks
+   every button to a square slot of var(--ech-slot), hides button titles (they
+   move to hover tooltips) and opens button panels as trays inside .ech-trays,
+   above the bar. Every rule in this file is scoped to that class, so the
+   Classic style is not affected by anything here.
+
+   CORE's 42px slot is fine for the bar, but RMU panels list dozens of skills
+   and spells whose default icon is the same on every button. Tiles inside a
+   tray therefore show their name (and value) beside a slot-sized icon square.
+   Tiles whose icon is shared by every tile in the panel (class
+   ech-rmu-text-only, set in ui/baseButtons.js) drop the icon, so more tiles
+   fit on a row.
+
+   Sizes are derived from CORE's own custom properties (--ech-slot and
+   --ech-gap), so tiles keep lining up with CORE's grid if CORE changes them.
+   Logical properties are used throughout; they share computed values with the
+   physical properties CORE sets (left, inset, width), so a more specific
+   logical rule still overrides them. background-position has no logical form,
+   so it has an explicit right-to-left rule.
+──────────────────────────────────────────────── */
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy {
+  /* Width of a tray tile, counted in CORE slots. */
+  --ech-rmu-tile-span-icon: 3;
+  --ech-rmu-tile-span-text: 2;
+  /* Inner spacing of a tile, and the room kept free at its inline end for the chip dots. */
+  --ech-rmu-tile-pad: 0.1875rem;
+  --ech-rmu-tile-chip-room: 0.75rem;
+  /* Two lines of name and one line of value must fit inside one slot height, so the
+     sizes and line heights below are tuned together with the padding above. */
+  --ech-rmu-tile-name-size: 0.6875rem;
+  --ech-rmu-tile-value-size: 0.6875rem;
+  /* CORE insets its glyphs by 19% of the slot on every side; the same inset is kept
+     here so an icon inside a wider tile is the same size as one on the bar. */
+  --ech-rmu-glyph-inset: calc(var(--ech-slot) * 0.19);
+  /* Three chip icons and their gaps must fit inside one slot height. */
+  --ech-rmu-chip-size: 0.625rem;
+  --ech-rmu-header-height: 1.25rem;
+  --ech-rmu-header-indent: 1.25rem;
+}
+
+
+/* ────────────────────────────────────────────────
+   Module icons drawn as glyphs
+
+   CORE turns every SVG icon into a mask (.ech-glyph) tinted with the theme's text
+   colour. A mask normally uses the image's alpha channel, but the module's own
+   icons are light shapes drawn over an opaque black square (or rounded square),
+   so the whole square shows as a solid block. A luminance mask hides the black
+   background and keeps the light shape. It is limited to the module's own icons
+   (matched by their path in the glyph's inline style), because a GM's custom icon
+   drawn in black on a transparent background would disappear under a luminance
+   mask.
+──────────────────────────────────────────────── */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-glyph[style*="/enhancedcombathud-rmu/icons/"]::before {
+  mask-mode: luminance;
+}
+
+/* The five realm resistance icons are one shape in five colours. CORE tints every
+   glyph the same colour, so in Compact the colour is lost, and under a luminance mask
+   the darker realm colours (Physical red, Fear purple) also draw faintly. The plain
+   white resistance shape is used for all of them instead, so they match each other;
+   each tile's label names the realm. Classic keeps the coloured icons, and a GM's
+   custom realm icon is not matched by this selector. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-glyph[style*="/enhancedcombathud-rmu/icons/resistance-"]::before {
+  mask-image: url("../icons/resistance-panel.svg");
+}
+
+
+/* ────────────────────────────────────────────────
+   Tray tiles
+
+   Every RMU action button inside a tray, except accordion headers (styled as rows
+   below). Layout: icon square at the inline start, name in up to two lines
+   beside it, value under the name, chip dots stacked at the inline end.
+   CORE keeps the title element in the button and only hides it, so no extra
+   markup is needed.
+──────────────────────────────────────────────── */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header) {
+  inline-size: calc(var(--ech-slot) * var(--ech-rmu-tile-span-icon) + var(--ech-gap) * (var(--ech-rmu-tile-span-icon) - 1));
+  background-size: var(--ech-slot) var(--ech-slot);
+  background-position: left center;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header):dir(rtl) {
+  background-position: right center;
+}
+
+/* CORE centres the glyph with an inset on all four sides, which would stretch it
+   across a wide tile; it is pinned to the icon square instead. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header) > .ech-glyph {
+  inset-block: var(--ech-rmu-glyph-inset);
+  inset-inline-start: var(--ech-rmu-glyph-inset);
+  inset-inline-end: auto;
+  inline-size: calc(var(--ech-slot) - 2 * var(--ech-rmu-glyph-inset));
+}
+
+/* Name */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header) .action-element-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  position: absolute;
+  inset-block-start: var(--ech-rmu-tile-pad);
+  inset-inline-start: calc(var(--ech-slot) + var(--ech-rmu-tile-pad));
+  inset-inline-end: var(--ech-rmu-tile-chip-room);
+  block-size: auto;
+  overflow: hidden;
+  color: var(--fx-text);
+  font-size: var(--ech-rmu-tile-name-size);
+  font-weight: 400;
+  line-height: 1.05;
+  text-align: start;
+  text-transform: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* Value: the overlay that Classic draws large across the button becomes one line of
+   text under the name. Its label ("Total", "SCR", "SCR / OB") is hidden, because the
+   tooltip shows the same value with its label. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header) .ech-rmu-value-overlay {
+  inset: auto;
+  inset-block-end: var(--ech-rmu-tile-pad);
+  inset-inline-start: calc(var(--ech-slot) + var(--ech-rmu-tile-pad));
+  inset-inline-end: var(--ech-rmu-tile-pad);
+  display: block;
+  text-align: start;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header) .ech-rmu-value-overlay-text {
+  display: block;
+  text-align: start;
+  text-shadow: none;
+  mix-blend-mode: normal;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header) .ech-rmu-value-overlay-label {
+  display: none;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button:not(.ech-rmu-skill-header) .ech-rmu-value-overlay-number {
+  color: var(--fx-trim);
+  font-size: var(--ech-rmu-tile-value-size);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 black;
+  filter: none;
+}
+
+/* Text-only tiles: the icon is the shared default (every skill or spell shows the
+   same one), so it is dropped and the name starts at the tile's edge. The inline
+   background image needs !important to be overridden from a stylesheet. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button.ech-rmu-text-only:not(.ech-rmu-skill-header) {
+  inline-size: calc(var(--ech-slot) * var(--ech-rmu-tile-span-text) + var(--ech-gap) * (var(--ech-rmu-tile-span-text) - 1));
+  background-image: none !important;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button.ech-rmu-text-only:not(.ech-rmu-skill-header) > .ech-glyph {
+  display: none;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button.ech-rmu-text-only:not(.ech-rmu-skill-header) .action-element-title,
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-interactive-button.ech-rmu-text-only:not(.ech-rmu-skill-header) .ech-rmu-value-overlay {
+  inset-inline-start: var(--ech-rmu-tile-pad);
+}
+
+/* Chips (favourite, instantaneous, sub-conscious): the chip icons themselves, small
+   and stacked at the inline end. Plain dots were rejected because a dot cannot say
+   which marker it is, and its position shifts with the number of chips shown. The
+   Classic chip draws a bordered, filled circle around the icon; only the icon is kept
+   here, so it stays legible at this size. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-chip-container {
+  top: auto;
+  inset-block-start: var(--ech-rmu-tile-pad);
+  inset-inline-start: auto;
+  inset-inline-end: var(--ech-rmu-tile-pad);
+  flex-direction: column;
+  gap: 0.125rem;
+  transform: none;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-chip {
+  position: static;
+  inline-size: var(--ech-rmu-chip-size);
+  block-size: var(--ech-rmu-chip-size);
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+/* Equip toggle: a small control on the corner of the icon square, so most of the
+   tile still rolls the attack or opens the item. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-equip-toggle {
+  inset-block-start: 0.125rem;
+  inset-inline-start: 0.125rem;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-equip-toggle .ech-rmu-equip-icon {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+/* The disabled hatch follows the tile's own corner radius rather than Classic's. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .action-element.disabled::after {
+  border-radius: inherit;
+}
+
+
+/* ────────────────────────────────────────────────
+   Accordion headers as rows
+
+   Skill categories, spell list types and spell lists are buttons in the same flat
+   list as the tiles they open. Taking a full row each (flex-basis: 100%) makes the
+   tray read as a list of headings with their tiles underneath. The Classic header
+   colours use !important, so the resets here need it too.
+──────────────────────────────────────────────── */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header {
+  display: flex;
+  flex: 0 0 100%;
+  align-items: center;
+  gap: 0.375rem;
+  inline-size: auto;
+  block-size: var(--ech-rmu-header-height);
+  min-inline-size: 0;
+  padding-block: 0;
+  padding-inline: 0.375rem;
+  background: none !important;
+  border: none;
+  border-block-end: 1px solid var(--fx-trim-faint);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--fx-text-dim) !important;
+  writing-mode: horizontal-tb;
+  transform: none;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header.open {
+  color: var(--fx-text) !important;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header:hover {
+  color: var(--fx-accent-hi) !important;
+  filter: none;
+}
+
+/* List types are the top level of the spell tree, so they keep the accent colour
+   whether open or closed (these rules come after, and are more specific than, the
+   open rule above). Lists sit one step in under them. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header.ech-rmu-spell-type-header {
+  color: var(--filroden-color-text-accent) !important;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header.ech-rmu-spell-type-header:hover {
+  color: var(--filroden-color-text-accent-hover) !important;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-spell-list-header {
+  padding-inline-start: var(--ech-rmu-header-indent);
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header .action-element-title {
+  display: block;
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: inherit;
+  font-family: "Modesto Condensed", var(--font-h1), serif;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  line-height: var(--ech-rmu-header-height);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Open/closed chevron (Font Awesome: chevron-right, chevron-left in right-to-left,
+   chevron-down when open).
+   Headers carry CORE's ech-blur class, whose ::before is a full-size, absolutely
+   placed backdrop-blur layer. Compact hides it with content: none, so giving ::before
+   content here brings that layer back: it would cover the row in a dark blurred band
+   and pin the chevron to the edge, outside the flex gap. The position, size, blur and
+   stacking are reset so the chevron is an ordinary flex item. */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header::before {
+  content: "\f054";
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  z-index: auto;
+  backdrop-filter: none;
+  flex: none;
+  font-family: var(--font-awesome);
+  font-size: 0.625rem;
+  font-weight: 900;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header:dir(rtl)::before {
+  content: "\f053";
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-skill-header.open::before {
+  content: "\f078";
+}
+
+
+/* ────────────────────────────────────────────────
+   Items panel break
+
+   The Classic rule for this spacer is scoped to .action-hud, but Compact trays sit
+   outside .action-hud, so without this rule the spacer would draw as an empty slot.
+──────────────────────────────────────────────── */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .action-element.ech-rmu-items-flex-break {
+  order: 2;
+  flex-basis: 100%;
+  inline-size: auto;
+  block-size: 0;
+  min-block-size: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+
+/* ────────────────────────────────────────────────
+   Search bar, scaled to the smaller tray
+──────────────────────────────────────────────── */
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-search-bar {
+  margin-block: 0 0.25rem;
+  padding-block: 0.25rem;
+  padding-inline: 0.375rem;
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-search-input {
+  font-size: var(--filroden-font-size-m);
+}
+
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-search-icon,
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-search-clear,
+.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-trays .ech-rmu-filter-button {
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+}
