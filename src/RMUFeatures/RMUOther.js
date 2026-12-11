@@ -14,7 +14,7 @@
 import { ICONS } from "../icons.js";
 import { t, tf, term } from "../i18n.js";
 import { applyValueOverlay } from "../ui/dom.js";
-import { createBaseClasses } from "../ui/baseButtons.js";
+import { createBaseClasses, coreTemplateFor } from "../ui/baseButtons.js";
 import { DETAIL_FORMAT, buildTooltip } from "../ui/tooltip.js";
 import { escapeHTML } from "../format.js";
 import { hudActor, hudToken } from "../argon.js";
@@ -358,19 +358,6 @@ export function defineSpecialChecksMain(CoreHUD) {
 // -----------------------------------------------------------------------------
 
 /**
- * Returns true when the token currently bound to the HUD is the active combatant.
- * Matches by token id, so two tokens of the same unlinked actor are told apart.
- * @returns {boolean}
- */
-function isHudTokenActiveCombatant() {
-    const tokenId = hudToken()?.id;
-    const c = game.combat;
-    if (!c?.started || !tokenId) return false;
-    const activeId = c.combatant?.tokenId ?? c.current?.tokenId ?? null;
-    return activeId === tokenId;
-}
-
-/**
  * Defines the main Rest panel.
  * @param {object} CoreHUD - The Argon CoreHUD object.
  */
@@ -415,54 +402,88 @@ export function defineRestMain(CoreHUD) {
 
 /**
  * Defines the main Combat (End Turn) panel.
+ *
+ * The panel extends CORE's PassTurnPanel prefab rather than RMUActionPanel, because CORE
+ * treats PassTurnPanel instances specially:
+ * - In the Compact style, only they are placed in the end turn slot of the bar, where the
+ *   button is drawn as CORE's round End Turn seal. Before the actor has an initiative the
+ *   seal rolls it (through Actor#rollInitiative, the same call as CORE's portrait Roll
+ *   Initiative button); otherwise it ends the turn on the actor's turn.
+ * - CORE refreshes their visibility itself when a combat or combatant changes.
+ * In the Classic style the button keeps its RMU label and icon and only shows on the
+ * actor's turn, as before.
+ *
+ * CORE's button logic (visibility, the initiative roll, Combat#nextTurn) is used as it is.
+ * It matches the combatant by actor; for an unlinked token that is the token's own actor,
+ * so two tokens of the same unlinked actor are still told apart.
  * @param {object} CoreHUD - The Argon CoreHUD object.
  */
 export function defineCombatMain(CoreHUD) {
-    const { RMUActionButton, RMUActionPanel } = createBaseClasses(CoreHUD.ARGON);
+    const { ArgonComponent } = CoreHUD.ARGON.CORE;
+    const { PassTurnPanel } = CoreHUD.ARGON.PREFAB;
 
-    class RMUEndTurnActionButton extends RMUActionButton {
-        get label() {
-            return t("ECH-RMU.Button.EndTurn");
-        }
-        get icon() {
-            return ICONS.combat;
-        }
-        get hasTooltip() {
-            return true;
-        }
-        get visible() {
-            return isHudTokenActiveCombatant();
-        }
+    /** The RMU button class, built once from CORE's button class (see endTurnButtonClass). */
+    let EndTurnButton = null;
 
-        async _onActivate() {
-            const c = game.combat;
-            if (!c?.started) return;
-
-            try {
-                // Combat#nextTurn is core Foundry API in every supported version.
-                await c.nextTurn();
-            } catch (e) {
-                console.error("[ECH-RMU] End Turn failed:", e);
+    /**
+     * Returns the RMU End Turn button class, a subclass of CORE's own End Turn button.
+     *
+     * CORE does not export that button class; only the panel that creates it is public. The
+     * class is therefore read from a button the CORE panel creates, and subclassed then.
+     * The result is cached, as CORE's class never changes while Foundry is running.
+     * @param {Function} CorePassTurnButton - The constructor of CORE's End Turn button.
+     * @returns {Function}
+     */
+    function endTurnButtonClass(CorePassTurnButton) {
+        EndTurnButton ??= class RMUEndTurnActionButton extends CorePassTurnButton {
+            /** CORE has no partial named after its button class, so use its parent's (ActionButton). */
+            get template() {
+                return coreTemplateFor(ArgonComponent, CorePassTurnButton);
             }
-        }
+            get label() {
+                return t("ECH-RMU.Button.EndTurn");
+            }
+            get icon() {
+                return ICONS.combat;
+            }
+            /**
+             * CORE colours its End Turn button with the theme's end turn colours. The RMU button
+             * has never been coloured in the Classic style, so that is switched off to keep its
+             * look. The Compact seal sets its own colours and does not use this.
+             */
+            get colorScheme() {
+                return null;
+            }
+        };
+        return EndTurnButton;
     }
 
-    class RMUCombatActionPanel extends RMUActionPanel {
+    class RMUCombatActionPanel extends PassTurnPanel {
+        /** CORE has no PassTurnPanel partial, so use its parent's (ActionPanel). */
+        get template() {
+            return coreTemplateFor(ArgonComponent, PassTurnPanel);
+        }
         get label() {
             return t("ECH-RMU.Panel.Combat");
         }
         /**
-         * Shown on the HUD token's turn. Also shown when the active combatant is the same
-         * actor (for example the GM selected another token of a linked actor), so the turn can
-         * still be ended from the HUD.
+         * PassTurnPanel.updateVisibility reads this._buttons without checking it, and the
+         * module's own combat hook (updateMainPanelVisibility) can reach this panel before
+         * its first render has set them, for example when a combat updates while the HUD is
+         * opening. Until then there is nothing to show or hide.
          */
-        get visible() {
-            const c = game.combat;
-            const isActorMatch = c?.started && c.combatant?.actorId && c.combatant.actorId === hudToken()?.actor?.id;
-            return isHudTokenActiveCombatant() || Boolean(isActorMatch);
+        updateVisibility() {
+            if (!this._buttons) return;
+            super.updateVisibility();
         }
+        /**
+         * Replaces CORE's button with the RMU subclass. CORE's own button is created only to
+         * read its class, and is then discarded without being rendered.
+         */
         async _getButtons() {
-            return [new RMUEndTurnActionButton()];
+            const [coreButton] = await super._getButtons();
+            const Button = endTurnButtonClass(coreButton.constructor);
+            return [new Button()];
         }
     }
     CoreHUD.defineMainPanels([RMUCombatActionPanel]);

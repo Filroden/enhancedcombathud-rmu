@@ -16,6 +16,13 @@ const PRIMARY_BUTTON = 0;
 /** Selector of the equip toggle, whose clicks must never trigger the button underneath. */
 const EQUIP_TOGGLE_SELECTOR = ".ech-rmu-equip-toggle";
 
+/**
+ * Class marking a button whose icon does not tell it apart from its neighbours. The
+ * Classic style ignores it; the Compact style drops the icon from such tiles so their
+ * width goes to the name instead (see enhancedcombathud-rmu-compact.css).
+ */
+const TEXT_ONLY_CLASS = "ech-rmu-text-only";
+
 let cachedClasses = null;
 
 /**
@@ -25,13 +32,15 @@ let cachedClasses = null;
  * CORE's ArgonComponent picks a component's template from the name of the component's
  * parent class (a class extending ActionButton renders ActionButton.hbs). The RMU base
  * classes add a level of inheritance, so without an override CORE would look for
- * RMUActionButton.hbs, which does not exist. Calling CORE's own getter with the RMU base
- * class as the constructor gives the correct partial without hard-coding CORE's path.
+ * RMUActionButton.hbs, which does not exist. The same applies to RMU subclasses of CORE's
+ * prefab classes (PassTurnPanel has no PassTurnPanel.hbs). Calling CORE's own getter with
+ * the class that directly extends a CORE base class gives the correct partial without
+ * hard-coding CORE's path.
  * @param {Function} ArgonComponent - CORE's ArgonComponent class.
- * @param {Function} directSubclass - An RMU class that directly extends a CORE class.
+ * @param {Function} directSubclass - A class that directly extends a CORE base class.
  * @returns {string} The template path.
  */
-function coreTemplateFor(ArgonComponent, directSubclass) {
+export function coreTemplateFor(ArgonComponent, directSubclass) {
     const coreGetter = Object.getOwnPropertyDescriptor(ArgonComponent.prototype, "template").get;
     return coreGetter.call({ constructor: directSubclass });
 }
@@ -72,6 +81,16 @@ export function createBaseClasses(ARGON) {
         }
 
         /**
+         * Whether the icon helps a player tell this button apart from the others in its
+         * panel. Any icon counts by default. Buttons that fall back to one shared icon
+         * (every skill or spell without a custom icon) override this to return false.
+         * @returns {boolean}
+         */
+        get hasDistinctIcon() {
+            return Boolean(this.icon);
+        }
+
+        /**
          * CORE's template inserts the label as raw HTML, and these labels are often names
          * from the actor, its items or the system (a skill, spell, attack or item name), so
          * the label is escaped here. Tooltips escape their own title, so this.label itself
@@ -91,6 +110,9 @@ export function createBaseClasses(ARGON) {
             // the hatched overlay.
             this.element.classList.add("ech-rmu-interactive-button");
             this.element.classList.toggle("disabled", this.disabled === true);
+            // Set here rather than in the classes getter: CORE reads classes in its
+            // constructor, before a subclass has stored the data its icon depends on.
+            this.element.classList.toggle(TEXT_ONLY_CLASS, !this.hasDistinctIcon);
         }
 
         async _onMouseDown(event) {

@@ -80,15 +80,24 @@ export function defineSpellsMain(CoreHUD) {
             return tf("ECH-RMU.Spell.Label", { name: spellDisplayName(this.spell), level: this.spell.level });
         }
 
-        get icon() {
-            // A custom icon is mapped to the spell's base name (without its level suffix), so
-            // one mapping covers every level variant. The untranslated name is tried first,
-            // then the name as shown.
-            const customIcon = getUserIcon(baseSpellName(this.spell?.name)) ?? getUserIcon(baseSpellName(spellDisplayName(this.spell)));
-            if (customIcon) return customIcon;
+        /**
+         * The icon the GM has mapped to this spell, if any. A custom icon is mapped to the
+         * spell's base name (without its level suffix), so one mapping covers every level
+         * variant. The untranslated name is tried first, then the name as shown.
+         * @returns {string|null}
+         */
+        get _customIcon() {
+            return getUserIcon(baseSpellName(this.spell?.name)) ?? getUserIcon(baseSpellName(spellDisplayName(this.spell)));
+        }
 
+        get icon() {
             // Fallback for all spells
-            return ICONS.spells_muted;
+            return this._customIcon ?? ICONS.spells_muted;
+        }
+
+        /** Only a custom icon tells spells apart; the fallback icon is the same on every spell. */
+        get hasDistinctIcon() {
+            return Boolean(this._customIcon);
         }
 
         get classes() {

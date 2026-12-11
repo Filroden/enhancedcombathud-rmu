@@ -432,10 +432,12 @@
 /* ==================================================================
    --- Player Buttons (Reset position) ---
    CORE places these with a physical right; they move to the start side
-   (left in LTR, right in RTL).
+   (left in LTR, right in RTL). Classic style only: the Compact style
+   (ech-style-fantasy) draws these buttons as a tab anchored to the
+   portrait frame, which this reset would pull out of place.
 ================================================================== */
 
-.enhancedcombathud-rmu .player-buttons {
+.enhancedcombathud-rmu .extended-combat-hud:not(.ech-style-fantasy) .player-buttons {
   inset-inline-end: unset !important;
   inset-inline-start: 0 !important;
 }
