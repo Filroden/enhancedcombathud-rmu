@@ -7,7 +7,9 @@
  *     ["Base"] for a spell list type, ["Base", "Hiding"] for a spell list;
  *   - an item's (tile's) path is the full path of the group it belongs to.
  * The open state is a single path. A header is open when its path is a prefix of the open
- * path; an item is shown only when its path equals the open path exactly.
+ * path; an item is shown only when its path equals the open path exactly. A nested header
+ * (a spell list) is shown either always or only while its parent group is open, depending
+ * on the panel (see options.showClosedNestedHeaders).
  *
  * The open state lives on the panel's accordion, so it starts closed every time the panel
  * is built (the same as before this was shared: every panel reset its state when built).
@@ -52,13 +54,17 @@ export class Accordion {
      * @param {(panelEl: HTMLElement, anyItemShown: boolean) => void} [options.afterApply]
      *        Called after every full refresh, for panel-specific extras.
      * @param {boolean} [options.headerStateClasses=true] Add "open"/"closed" classes to headers.
+     * @param {() => boolean} [options.showClosedNestedHeaders]
+     *        Whether nested headers stay visible while their parent group is closed. Checked on
+     *        every refresh. Defaults to always.
      */
-    constructor({ isDimmed = () => false, afterApply = null, headerStateClasses = true } = {}) {
+    constructor({ isDimmed = () => false, afterApply = null, headerStateClasses = true, showClosedNestedHeaders = () => true } = {}) {
         this.openPath = [];
         this.panelEl = null;
         this._isDimmed = isDimmed;
         this._afterApply = afterApply;
         this._headerStateClasses = headerStateClasses;
+        this._showClosedNestedHeaders = showClosedNestedHeaders;
     }
 
     /** @param {HTMLElement} panelEl - The panel element whose buttons this accordion controls. */
@@ -119,9 +125,22 @@ export class Accordion {
     }
 
     /**
+     * Whether a header is displayed: top-level headers always are, and nested headers are
+     * unless the panel hides them while their parent group is closed.
+     * @param {string[]} path - The header's path.
+     * @returns {boolean}
+     */
+    _isHeaderShown(path) {
+        const isNested = path.length > 1;
+        if (!isNested || this._showClosedNestedHeaders()) return true;
+        return this.isOpen(path.slice(0, -1));
+    }
+
+    /**
      * Applies the open state to one element.
-     * Headers are always displayed (a search may have hidden them, and closing the search
-     * must bring them back); items are displayed only when their group is the open group.
+     * Headers are displayed according to _isHeaderShown, which is always set explicitly
+     * (a search may have hidden them, and closing the search must bring them back); items
+     * are displayed only when their group is the open group.
      * @param {HTMLElement} el
      * @returns {boolean} True when the element is an item that is now shown.
      */
@@ -129,7 +148,7 @@ export class Accordion {
         const { role, path } = readAccordionData(el);
         if (role === ACCORDION_ROLE.HEADER) {
             const open = this.isOpen(path);
-            el.style.display = "";
+            el.style.display = this._isHeaderShown(path) ? "" : "none";
             if (this._headerStateClasses) {
                 el.classList.toggle("open", open);
                 el.classList.toggle("closed", !open);

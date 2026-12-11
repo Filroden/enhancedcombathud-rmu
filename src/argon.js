@@ -14,6 +14,17 @@ function coreHud() {
     return ui.ARGON ?? null;
 }
 
+/**
+ * Whether CORE is drawing its Compact HUD style rather than Classic. CORE calls this style
+ * "fantasy" internally (setting value, isFantasy, the ech-style-fantasy class); its interface
+ * calls it Compact. Changing the style rebuilds the whole HUD, so the answer cannot change
+ * while a panel is open.
+ * @returns {boolean}
+ */
+export function isCompactHud() {
+    return Boolean(coreHud()?.isFantasy);
+}
+
 /** @returns {Token|null} The token the HUD is bound to. */
 export function hudToken() {
     return coreHud()?._token ?? null;

@@ -12,6 +12,7 @@ import { Accordion, ACCORDION_ROLE } from "../ui/accordion.js";
 import { ListSearch } from "../ui/search.js";
 import { DETAIL_FORMAT, buildTooltip } from "../ui/tooltip.js";
 import { callHudTokenAction } from "../system/api.js";
+import { isCompactHud } from "../argon.js";
 import { ensureRMUReady } from "../system/derive.js";
 import {
     compareListTypes,
@@ -329,7 +330,11 @@ export function defineSpellsMain(CoreHUD) {
             const sortedListTypes = Array.from(allSpellsByListType.keys()).sort(compareListTypes);
 
             const allButtons = [];
-            const accordion = new Accordion({ isDimmed: isSpellHeaderDimmed });
+            // Classic lays the headers out as narrow vertical tabs, so every list stays in view
+            // (dimmed when its list type is closed). Compact draws each header as a full-width
+            // row, and showing every list of every list type would make the tray very tall, so
+            // there a list type hides its lists while it is closed.
+            const accordion = new Accordion({ isDimmed: isSpellHeaderDimmed, showClosedNestedHeaders: () => !isCompactHud() });
 
             for (const listType of sortedListTypes) {
                 const listMap = allSpellsByListType.get(listType);
