@@ -48,3 +48,11 @@ The following icons were created by the author of this module and are licensed u
 * resistance-mentalism.svg
 * resistance-panel.svg
 * resistance-physical.svg
+
+## Modifications
+
+The black square (or rounded square) background has been removed from these icons so that they display on a transparent background. The icon shapes and their colours are unchanged.
+
+* From Google's Material Design icons: skip-next-circle.svg (its background was added for this module and has now been removed again).
+* From Game-icons.net: bright-explosion.svg, fist.svg, hazard-sign.svg, high-shot.svg, meditation.svg, mountain-climbing.svg, rest.svg, ring.svg, ringed-beam.svg, skills.svg, skills-muted.svg, spell-book.svg, spell-book-muted.svg, sword-brandish.svg, vibrating-shield.svg. The two -muted icons are also recoloured grey versions of skills.svg and spell-book.svg.
+* Created by the author: all six resistance icons.

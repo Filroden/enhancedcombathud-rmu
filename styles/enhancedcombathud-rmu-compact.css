@@ -45,33 +45,6 @@
 
 
 /* ────────────────────────────────────────────────
-   Module icons drawn as glyphs
-
-   CORE turns every SVG icon into a mask (.ech-glyph) tinted with the theme's text
-   colour. A mask normally uses the image's alpha channel, but the module's own
-   icons are light shapes drawn over an opaque black square (or rounded square),
-   so the whole square shows as a solid block. A luminance mask hides the black
-   background and keeps the light shape. It is limited to the module's own icons
-   (matched by their path in the glyph's inline style), because a GM's custom icon
-   drawn in black on a transparent background would disappear under a luminance
-   mask.
-──────────────────────────────────────────────── */
-.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-glyph[style*="/enhancedcombathud-rmu/icons/"]::before {
-  mask-mode: luminance;
-}
-
-/* The five realm resistance icons are one shape in five colours. CORE tints every
-   glyph the same colour, so in Compact the colour is lost, and under a luminance mask
-   the darker realm colours (Physical red, Fear purple) also draw faintly. The plain
-   white resistance shape is used for all of them instead, so they match each other;
-   each tile's label names the realm. Classic keeps the coloured icons, and a GM's
-   custom realm icon is not matched by this selector. */
-.enhancedcombathud-rmu .extended-combat-hud.ech-style-fantasy .ech-glyph[style*="/enhancedcombathud-rmu/icons/resistance-"]::before {
-  mask-image: url("../icons/resistance-panel.svg");
-}
-
-
-/* ────────────────────────────────────────────────
    Tray tiles
 
    Every RMU action button inside a tray, except accordion headers (styled as rows
