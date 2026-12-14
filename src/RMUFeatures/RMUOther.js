@@ -17,7 +17,7 @@ import { applyValueOverlay } from "../ui/dom.js";
 import { createBaseClasses, coreTemplateFor } from "../ui/baseButtons.js";
 import { DETAIL_FORMAT, buildTooltip } from "../ui/tooltip.js";
 import { escapeHTML } from "../format.js";
-import { hudActor, hudToken } from "../argon.js";
+import { hudActor, hudToken, isCompactHud } from "../argon.js";
 import { callHudTokenAction, callTokenAction } from "../system/api.js";
 import { ensureRMUReady } from "../system/derive.js";
 import { getActorResistances } from "../system/resistances.js";
@@ -443,8 +443,13 @@ export function defineCombatMain(CoreHUD) {
             get label() {
                 return t("ECH-RMU.Button.EndTurn");
             }
+            /**
+             * The RMU icon in the Classic style. In the Compact style CORE draws the icon inside
+             * its round seal and switches it between a roll initiative icon and an end turn
+             * icon, so CORE's own icon is kept there.
+             */
             get icon() {
-                return ICONS.combat;
+                return isCompactHud() ? super.icon : ICONS.combat;
             }
             /**
              * CORE colours its End Turn button with the theme's end turn colours. The RMU button
